@@ -1,30 +1,32 @@
 package qtriptest.tests;
 
 import qtriptest.DP;
+import qtriptest.DriverSingleton;
 import qtriptest.pages.*;
-import java.net.MalformedURLException;
-import java.net.URL;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.remote.RemoteWebDriver;
+
+import java.time.Duration;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.*;
 import org.testng.asserts.SoftAssert;
 
 public class testCase_04 {
 
-    RemoteWebDriver driver;
+    WebDriver driver;
     HomePage homePage;
     LoginPage loginPage;
     AdventurePage adventurePage;
     AdventureDetailsPage adventureDetailsPage;
 
-    @BeforeMethod
-    public void setup() throws MalformedURLException {
+   @BeforeMethod(alwaysRun = true)
+public void setup() throws Exception {
 
-        ChromeOptions options = new ChromeOptions();
-        driver = new RemoteWebDriver(new URL("http://localhost:8082/wd/hub"), options);
-        driver.manage().window().maximize();
+    driver = DriverSingleton.getDriver();
 
-        driver.get("https://qtripdynamic-qa-frontend.vercel.app/");
+    driver.get(
+        "https://qtripdynamic-qa-frontend.vercel.app/");
 
         homePage = new HomePage(driver);
         loginPage = new LoginPage(driver);
@@ -39,41 +41,87 @@ public class testCase_04 {
     dataProvider = "data-provider", dataProviderClass = DP.class
 )
 public void TestCase04(
-        String cityName,
-        String category,
-        String duration,
-        String expectedFilteredCount,
-        String expectedUnfilteredCount) {
+        String username,
+        String password,
+        String dataset1,
+        String dataset2,
+        String dataset3)throws Exception {
 
     SoftAssert softAssert = new SoftAssert();
 
-    homePage.searchCityAndGetTheResult(cityName);
+     // Register
+    homePage.navigateToRegister();
 
-    homePage.selectCityAndNavigate();
+    RegisterPage registerPage = new RegisterPage(driver);
+    String uniqueEmail =
+        username.split("@")[0]
+        + System.currentTimeMillis()
+        + "@gmail.com";
 
-    softAssert.assertTrue(
-        adventurePage.verifyFilteredCount(
-            Integer.parseInt(expectedUnfilteredCount)));
+    registerPage.registerNewUser(
+        username,
+        password,
+        password);
+        
+        new WebDriverWait(driver, Duration.ofSeconds(15))
+        .until(ExpectedConditions.urlContains("login"));
+    // Login
+    homePage.navigateToLoginPage();
+    loginPage.performLogin(uniqueEmail,password);
 
-    for(int i = 0; i < 3; i++) {
+    // Create reservations
+    createReservation(dataset1);
+    createReservation(dataset2);
+    createReservation(dataset3);
 
-        adventurePage.selectDuration(duration);
+    // Open reservations page
+    homePage.navigateToReservationPage();
 
-        adventurePage.selectCategory(category);
+    String pageSource = driver.getPageSource();
 
-        softAssert.assertTrue(
-            adventurePage.verifyFilteredCount(
-                Integer.parseInt(expectedFilteredCount)));
+    String[] d1 = dataset1.split(";");
+    String[] d2 = dataset2.split(";");
+    String[] d3 = dataset3.split(";");
 
-        adventurePage.clearDurationFilter();
-
-        adventurePage.clearCategoryFilter();
-
-        softAssert.assertTrue(
-            adventurePage.verifyFilteredCount(
-                Integer.parseInt(expectedUnfilteredCount)));
-    }
+    softAssert.assertTrue(pageSource.contains(d1[1]));
+    softAssert.assertTrue(pageSource.contains(d2[1]));
+    softAssert.assertTrue(pageSource.contains(d3[1]));
 
     softAssert.assertAll();
+}
+private void createReservation(String dataset) throws Exception {
+
+    String[] data = dataset.split(";");
+
+    String city = data[0];
+    String adventure = data[1];
+    String guestName = data[2];
+    String date = data[3];
+    String persons = data[4];
+
+    homePage.searchCityAndGetTheResult(city);
+    homePage.selectCityAndNavigate();
+
+    adventurePage.selectAdventure(adventure);
+
+    adventureDetailsPage.reserveAdventure(
+            guestName,
+            date,
+            persons);
+
+    adventureDetailsPage.isBookingSuccessful();
+
+    driver.navigate().back();
+    driver.navigate().back();
+}
+
+@AfterMethod(alwaysRun = true)
+public void tearDown() {
+
+    if(driver != null){
+        driver.quit();
+    }
+
+    DriverSingleton.resetDriver();
 }
 }

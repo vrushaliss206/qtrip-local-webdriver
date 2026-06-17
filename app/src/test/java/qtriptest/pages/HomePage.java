@@ -1,9 +1,12 @@
 package qtriptest.pages;
 
+import java.time.Duration;
+
 import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
 // import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebDriver;
+// import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 // import org.openqa.selenium.support.pagefactory.AjaxElementLocatorFactory;
@@ -12,10 +15,10 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class HomePage {
 
-    RemoteWebDriver driver;
+    WebDriver driver;
     private final String url = "https://qtripdynamic-qa-frontend.vercel.app/";
 
-    public HomePage(RemoteWebDriver driver) {
+    public HomePage(WebDriver driver) {
         this.driver = driver;
         PageFactory.initElements(driver, this);
     }
@@ -66,7 +69,7 @@ public class HomePage {
 
         driver.get("https://qtripdynamic-qa-frontend.vercel.app/");
     
-        WebDriverWait wait = new WebDriverWait(driver, 20);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.id("autocomplete")));
@@ -78,29 +81,66 @@ public class HomePage {
 
     public void navigateToLoginPage() {
         driver.get(url);
-        new WebDriverWait(driver, 15).until(ExpectedConditions.elementToBeClickable(loginButton))
+        new WebDriverWait(driver, Duration.ofSeconds(15)).until(ExpectedConditions.elementToBeClickable(loginButton))
                 .click();
     }
 
     public void logoutUser() {
         if (driver.getPageSource().contains("Logout")) {
-            WebDriverWait wait = new WebDriverWait(driver, 15);
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
             wait.until(ExpectedConditions.elementToBeClickable(logoutButton)).click();
             wait.until(ExpectedConditions.visibilityOf(loginButton));
         }
     }
-
     public String searchCityAndGetTheResult(String city) {
-        WebDriverWait wait = new WebDriverWait(driver, 10);
-        wait.until(ExpectedConditions.visibilityOf(searchTextBox));
-        searchTextBox.clear();
-        searchTextBox.sendKeys(city);
-        wait.until(ExpectedConditions.visibilityOf(searchResultText));
-        return searchResultText.getText().toLowerCase();
-    }
 
-    public void selectCityAndNavigate() {
-        new WebDriverWait(driver, 10)
-                .until(ExpectedConditions.elementToBeClickable(searchResultText)).click();
-    }
+    WebDriverWait wait =
+            new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    WebElement searchBox =
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                    By.id("autocomplete")));
+
+    searchBox.clear();
+    searchBox.sendKeys(city);
+
+    WebElement result =
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                    By.id("results")));
+
+    return result.getText().toLowerCase();
+}
+
+    // public String searchCityAndGetTheResult(String city) {
+    //     WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    //     wait.until(ExpectedConditions.visibilityOf(searchTextBox));
+    //     searchTextBox.clear();
+    //     searchTextBox.sendKeys(city);
+    //     wait.until(ExpectedConditions.visibilityOf(searchResultText));
+    //     return searchResultText.getText().toLowerCase();
+    // }
+public void selectCityAndNavigate() {
+
+    WebDriverWait wait =
+        new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    WebElement result =
+        wait.until(ExpectedConditions.elementToBeClickable(
+            By.id("results")));
+
+    result.click();
+}
+//     public void selectCityAndNavigate() {
+//         WebDriverWait wait = 
+//         new WebDriverWait(driver, Duration.ofSeconds(10));
+//                 wait.until(ExpectedConditions.elementToBeClickable(searchResultText)).click();
+//     }
+//     public void searchCity(String city) {
+//     searchTextBox.clear();
+//     searchTextBox.sendKeys(city);
+// }
+
+public void navigateToReservationPage() {
+    driver.get("https://qtripdynamic-qa-frontend.vercel.app/pages/reservations/");
+}
 }

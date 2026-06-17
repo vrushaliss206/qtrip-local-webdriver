@@ -1,17 +1,17 @@
 package qtriptest.pages;
 
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.pagefactory.AjaxElementLocatorFactory;
 
 public class RegisterPage {
 
-    RemoteWebDriver driver;
+    WebDriver driver;
     private final static String ENDPOINT = "/pages/register/";
 
-    public RegisterPage(RemoteWebDriver driver){
+    public RegisterPage(WebDriver driver){
         this.driver = driver;
         PageFactory.initElements(new AjaxElementLocatorFactory(driver, 20), this);
     }

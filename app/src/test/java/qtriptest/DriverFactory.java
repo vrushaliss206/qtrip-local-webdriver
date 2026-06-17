@@ -1,27 +1,18 @@
 package qtriptest;
 
-import java.net.URL;
-
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
 
 public class DriverFactory {
 
-    private static RemoteWebDriver driver;
+    private static WebDriver driver;
 
-    public static RemoteWebDriver getDriver() throws Exception {
+    public static void createDriver() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+    }
 
-        if (driver == null) {
-
-            ChromeOptions options = new ChromeOptions();
-
-            driver = new RemoteWebDriver(
-                    new URL("http://localhost:8082/wd/hub"),
-                    options);
-
-            driver.manage().window().maximize();
-        }
-
+    public static WebDriver getDriver() {
         return driver;
     }
 }

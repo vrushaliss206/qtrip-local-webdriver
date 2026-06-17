@@ -4,39 +4,38 @@ import qtriptest.DP;
 // import qtriptest.DriverFactory;
 import qtriptest.DriverSingleton;
 import qtriptest.pages.*;
-import org.openqa.selenium.remote.RemoteWebDriver;
+
+import org.openqa.selenium.WebDriver;
+// import org.openqa.selenium.remote.RemoteWebDriver;
 import org.testng.annotations.*;
 import org.testng.asserts.SoftAssert;
 
 public class testCase_02 {
 
-    RemoteWebDriver driver;
+    WebDriver driver;
     HomePage homePage;
     AdventurePage adventurePage;
 
     @BeforeMethod(alwaysRun = true)
     public void setup() throws Exception {
-    
-        driver = (RemoteWebDriver) DriverSingleton.getDriver();
-    
+
+        driver = DriverSingleton.getDriver();
+
         driver.get(
-            "https://qtripdynamic-qa-frontend.vercel.app/");
-    
+                "https://qtripdynamic-qa-frontend.vercel.app/");
+
         homePage = new HomePage(driver);
         adventurePage = new AdventurePage(driver);
     }
 
-    @Test(
-        description = "Verify search and filter functionality",
-        priority = 2,
-        groups = {"Search and Filter Flow"},
-        dataProvider = "data-provider", dataProviderClass = DP.class
-    )
-    public void TestCase02(String cityName,
-                           String categoryFilter,
-                           String durationFilter,
-                           String expectedFilteredResults,
-                           String expectedUnFilteredResults) {
+    @Test(description = "Verify search and filter functionality", priority = 2, groups = {
+            "Search and Filter Flow" }, dataProvider = "data-provider", dataProviderClass = DP.class)
+    public void TestCase02(
+            String cityName,
+            String categoryFilter,
+            String durationFilter,
+            String expectedFilteredResults,
+            String expectedUnFilteredResults) {
 
         SoftAssert softAssert = new SoftAssert();
 
@@ -64,8 +63,14 @@ public class testCase_02 {
         softAssert.assertAll();
     }
 
-    @AfterMethod
-    public void tearDown() {
-      //  driver.quit();
+    
+@AfterMethod(alwaysRun = true)
+public void tearDown() {
+
+    if(driver != null){
+        driver.quit();
     }
+
+    DriverSingleton.resetDriver();
+}
 }

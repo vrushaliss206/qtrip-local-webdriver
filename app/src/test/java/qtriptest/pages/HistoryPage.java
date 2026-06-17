@@ -1,9 +1,11 @@
 package qtriptest.pages;
 
+import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebDriver;
+// import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.pagefactory.AjaxElementLocatorFactory;
@@ -12,10 +14,10 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class HistoryPage {
 
-    private RemoteWebDriver driver;
+    private WebDriver driver;
     private static String END_POINT = "/pages/adventures/reservations";
 
-    public HistoryPage(RemoteWebDriver driver) {
+    public HistoryPage(WebDriver driver) {
         this.driver = driver;
         PageFactory.initElements(new AjaxElementLocatorFactory(driver, 15), this);
     }
@@ -32,7 +34,7 @@ public class HistoryPage {
 
     public boolean cancelAllReservation() {
 
-        WebDriverWait wait = new WebDriverWait(driver, 10);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
         while (true) {
 
